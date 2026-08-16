@@ -1,0 +1,8 @@
+venv/
+data/
+prometheus/
+grafana/
+*.egg-info/
+logs/
+*.env
+*/__pycache__/
