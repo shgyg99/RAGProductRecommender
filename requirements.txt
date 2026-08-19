@@ -4,6 +4,7 @@ langchain-huggingface
 langchain-groq
 langchain-community
 langchain-openai
+langchain-classic
 datasets
 pypdf
 python-dotenv

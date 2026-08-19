@@ -3,7 +3,7 @@ from langchain_openai import OpenAIEmbeddings
 from flipkart.data_converter import DataConverter
 from flipkart.config import Config
 
-class DataIngestion:
+class DataIngestor:
     def __init__(self, file_path: str):
         self.file_path = file_path
         self.config = Config()

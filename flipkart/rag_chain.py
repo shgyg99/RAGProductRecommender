@@ -1,9 +1,9 @@
 from langchain_openai import OpenAI
-from langchain.chains import create_history_aware_retriever, create_retrieval_chain
-from langchain.chains.combine_documants import create_stuff_documents_chain
-from langchain_core.prompts import ChatPromptTemplate, MessagePlaceholder
-from langchain_core.runnables.history import RunnableSequenceWithHistory
-from langchain_commmunity.chat_message_histories import ChatMessageHistory
+from langchain_classic.chains import create_retrieval_chain, create_history_aware_retriever
+from langchain_classic.chains.combine_documents import create_stuff_documents_chain
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.runnables import ConfigurableFieldSpec, RunnableWithMessageHistory
+from langchain_community.chat_message_histories import ChatMessageHistory
 from langchain_core.chat_history import BaseChatMessageHistory
 from flipkart.config import Config
 
@@ -21,7 +21,7 @@ class RAGChainBuilder:
         
     def _get_history(self, session_id: str) -> BaseChatMessageHistory:
         if session_id not in self.chat_history:
-            self.chat_history[session_id] = ChatMessageHistory
+            self.chat_history[session_id] = ChatMessageHistory()
         return self.chat_history[session_id]
     
     def build_chain(self):
@@ -30,7 +30,7 @@ class RAGChainBuilder:
         context_prompt = ChatPromptTemplate.from_messages(
             [
                 ("system", "Given the chat history and the current user input, rewrite it as a standalone question."),
-                MessagePlaceholder(variable_name="chat_history"),
+                MessagesPlaceholder(variable_name="chat_history"),
                 ("human", "{input}"),
             ]
         )
@@ -38,7 +38,7 @@ class RAGChainBuilder:
         qa_prompt = ChatPromptTemplate.from_messages(
             [
                 ("system", "You are an e-commerce bot answering product-related queries using reviews and product information from Flipkart. Be concise and helpful. \n\nContext:\n{context} \n\nQuestion:\n{question}"),
-                MessagePlaceholder(variable_name="chat_history"),
+                MessagesPlaceholder(variable_name="chat_history"),
                 ("human", "{input}"),
             ]
         )
@@ -55,7 +55,7 @@ class RAGChainBuilder:
             history_aware_retriever, question_answering_chain
         )
         
-        return RunnableSequenceWithHistory(
+        return RunnableWithMessageHistory(
             rag_chain,
             self._get_history,
             input_message_key="input",
